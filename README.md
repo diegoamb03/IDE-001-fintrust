@@ -163,8 +163,6 @@ Si prefieres correr los SQL directamente en BigQuery Console:
 ## Uso de IA
 
 Este proyecto fue desarrollado con asistencia de Claude (Anthropic) para:
-- Generación y revisión de queries SQL analíticas
-- Diseño de la capa staging y data mart
 - Identificación de issues de calidad de datos
 - Estructura del pipeline Python
 
