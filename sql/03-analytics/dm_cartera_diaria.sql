@@ -65,21 +65,25 @@ cartera_base AS (
 
     -- Bucket de mora
     CASE
-      WHEN i.installment_status = 'PAID'                              THEN 'AL DIA'
-      WHEN CURRENT_DATE() <= i.due_date                               THEN 'VIGENTE'
-      WHEN DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) BETWEEN 1  AND 30  THEN 'PAR30'
+      WHEN i.installment_status = 'PAID'   THEN 'AL DIA'
+      WHEN i.installment_status = 'DUE' 
+        AND i.due_date >= CURRENT_DATE()   THEN 'VIGENTE'  -- aún no vence
+      WHEN i.installment_status = 'DUE'
+        AND i.due_date < CURRENT_DATE()
+        AND DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) <= 30  THEN 'PAR30'
       WHEN DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) BETWEEN 31 AND 60  THEN 'PAR60'
       WHEN DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) BETWEEN 61 AND 90  THEN 'PAR90'
-      WHEN DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) > 90              THEN 'PAR90+'
+      WHEN DATE_DIFF(CURRENT_DATE(), i.due_date, DAY) > 90               THEN 'PAR90+'
       ELSE 'SIN_CLASIFICAR'
-    END                                       AS bucket_mora,
+    END AS bucket_mora,
 
     -- Flag mora
     CASE
-      WHEN i.installment_status IN ('LATE', 'PARTIAL')
-        OR (i.installment_status = 'DUE' AND CURRENT_DATE() > i.due_date)
-      THEN TRUE ELSE FALSE
-    END                                       AS es_mora,
+  WHEN i.installment_status IN ('LATE', 'PARTIAL')  THEN TRUE
+  WHEN i.installment_status = 'DUE' 
+    AND i.due_date < CURRENT_DATE()                 THEN TRUE
+  ELSE FALSE
+  END AS es_mora                                       ,
 
     -- Ratio deuda/ingreso
     ROUND(l.principal_amount / NULLIF(c.monthly_income, 0), 2) AS ratio_deuda_ingreso,
